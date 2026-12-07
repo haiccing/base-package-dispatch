@@ -4,7 +4,7 @@ The package's own test: its protocol as it is mounted, without an mrepo.
 
 The package's `protocol.js` is what a runtime loads. It is loaded here
 and checked: what it provides, its config, and its action run on a
-minimal execution, the swarm said to it as the node's rns would say it.
+minimal execution, the swarm said to it as the peer's rns would say it.
 
 ## What it checks
 
@@ -12,9 +12,9 @@ minimal execution, the swarm said to it as the node's rns would say it.
   its one action and no other.
 - **Its config, value by value**: the package that brings it; `send` at
   a unique URI, a target needed, the command its arguments; no state.
-- **`send`**: a node on this machine: sent on to its own folder, the
-  command as it is; a position below the node goes on with the command;
-  this node itself: executed here; a node on another machine and one not
+- **`send`**: a peer on this machine: sent on to its own folder, the
+  command as it is; a position below the peer goes on with the command;
+  this peer itself: executed here; a peer on another machine and one not
   registered: refused, said why.
 - **Nothing forgotten**: the last test fails when the config names an
   action that was not run here, or one that wrote nothing into the
@@ -22,5 +22,5 @@ minimal execution, the swarm said to it as the node's rns would say it.
 
 ## Not here
 
-A command dispatched between two running nodes, its answer back: the
+A command dispatched between two running peers, its answer back: the
 `haicc` command's swarm test.

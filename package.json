@@ -1,6 +1,6 @@
 {
   "name": "base-package-dispatch",
-  "description": "Package: the dispatch protocol, a command routed to the node of the swarm its unique URI names, resolved by rns.",
+  "description": "Package: the dispatch protocol, a command routed to the peer of the swarm its unique URI names, resolved by rns.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,5 +16,12 @@
   },
   "scripts": {
     "test": "bare test/run.js"
+  },
+  "status": "unknown",
+  "pending": [],
+  "signoff": {
+    "package": null,
+    "integration": null,
+    "regression": null
   }
 }

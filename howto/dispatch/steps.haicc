@@ -1,24 +1,24 @@
-# dispatch: a command from one node of a swarm to another, by its unique URI.
-# scene: the swarm package's how-to swarm, at its end: a host in service, its swarm, two nodes registered
+# dispatch: a command from one peer of a swarm to another, by its unique URI.
+# scene: the swarm package's how-to swarm, at its end: a host in service, its swarm, two peers registered
 . boot/deploy host haiccing/base-component-haicc
 host swarm/create swarms/swarm-1
-host swarm/deploy swarms/swarm-1/node-1
-host swarm/deploy swarms/swarm-1/node-2
-# step: from node-1, a command at node-2, by its unique URI
-host/swarms/swarm-1/node-1 haicc swarm-1/node-2 crud/create notes/sent
+host swarm/deploy swarms/swarm-1/peer-1
+host swarm/deploy swarms/swarm-1/peer-2
+# step: from peer-1, a command at peer-2, by its unique URI
+host/swarms/swarm-1/peer-1 haicc swarm-1/peer-2 crud/create notes/sent
 # expect: "uri":["main","notes/sent"],"value":{},"children":[],"outcome":"created"
-# step: it is in node-2's main
-host/swarms/swarm-1/node-2 crud/read notes/sent
+# step: it is in peer-2's main
+host/swarms/swarm-1/peer-2 crud/read notes/sent
 # expect: "uri":["main","notes/sent"]
-# step: and not in node-1's
-host/swarms/swarm-1/node-1 crud/read notes/sent
+# step: and not in peer-1's
+host/swarms/swarm-1/peer-1 crud/read notes/sent
 # expect: []
 # step: the same, asked of dispatch by name
-host/swarms/swarm-1/node-1 dispatch/send swarm-1/node-2 crud/read notes/sent
+host/swarms/swarm-1/peer-1 dispatch/send swarm-1/peer-2 crud/read notes/sent
 # expect: "uri":["main","notes/sent"]
-# step: a position below the node
-host/swarms/swarm-1/node-1 haicc swarm-1/node-2/notes crud/read sent
+# step: a position below the peer
+host/swarms/swarm-1/peer-1 haicc swarm-1/peer-2/notes crud/read sent
 # expect: "uri":["main","notes","sent"]
-# step: the master is a node as any other
-host/swarms/swarm-1/node-2 haicc swarm-1/master rns/status
+# step: the master is a peer as any other
+host/swarms/swarm-1/peer-2 haicc swarm-1/master rns/status
 # expect: "role":"master"

@@ -2,7 +2,7 @@
 // loads through the dispatcher's /protocol entry (imported here directly:
 // this test is itself run by the dispatcher), its config value by value,
 // and its action run on a minimal execution, the swarm said to it as the
-// node's rns would. No mrepo is built. Every action the config names must
+// peer's rns would. No mrepo is built. Every action the config names must
 // be run here: the last test fails when one was left out.
 import test from '../../modules/node_modules/brittle/index.js'
 import * as mounted from '../../protocol.js'
@@ -10,11 +10,11 @@ import * as mounted from '../../protocol.js'
 // An execution as an action sees it: the mrepo's folder and unique URI;
 // what it sent on, what it ran here, its log.
 function execution () {
-  const e = { runtime: { dir: '/work/mrepos/swarm-1/node-1', uri: 'swarm-1/node-1' }, entries: [], forwarded: null, log (level, event, data = {}) { e.entries.push({ level, event, ...data }) }, forward (to, command) { e.forwarded = { to, command }; return null }, run: async command => ({ ran: command }) }
+  const e = { runtime: { dir: '/work/mrepos/swarm-1/peer-1', uri: 'swarm-1/peer-1' }, entries: [], forwarded: null, log (level, event, data = {}) { e.entries.push({ level, event, ...data }) }, forward (to, command) { e.forwarded = { to, command }; return null }, run: async command => ({ ran: command }) }
   return e
 }
-const NODES = { 'swarm-1/node-1': { machine: 'here', folder: '/work/mrepos/swarm-1/node-1' }, 'swarm-1/node-2': { machine: 'here', folder: '/work/mrepos/swarm-1/node-2' }, 'swarm-1/far': { machine: 'elsewhere', folder: '/x' } }
-const how = { machine: 'here', swarm: { resolve: async uri => { if (!NODES[uri]) throw new Error(`not registered: ${uri}`); return { uri, state: 'active', ...NODES[uri] } } } }
+const PEERS = { 'swarm-1/peer-1': { machine: 'here', folder: '/work/mrepos/swarm-1/peer-1' }, 'swarm-1/peer-2': { machine: 'here', folder: '/work/mrepos/swarm-1/peer-2' }, 'swarm-1/far': { machine: 'elsewhere', folder: '/x' } }
+const how = { machine: 'here', swarm: { resolve: async uri => { if (!PEERS[uri]) throw new Error(`not registered: ${uri}`); return { uri, state: 'active', ...PEERS[uri] } } } }
 const ran = new Set()
 // an action that wrote into the execution's log as it ran: every one must
 const logged = new Set()
@@ -42,16 +42,16 @@ test('its config, value by value', (t) => {
   t.absent('states' in cfg.actions.send, 'no states')
 })
 
-test('send: resolved by rns, delivered into the node\'s inbox folder on this machine; this node itself; another machine; none', async (t) => {
+test('send: resolved by rns, delivered into the peer\'s inbox folder on this machine; this peer itself; another machine; none', async (t) => {
   const exec = execution()
-  t.is(await act('send', exec, { uri: ['main', 'swarm-1/node-2'], args: ['crud/read', '.'] }), null, 'sent on: the request waits for its answer')
-  t.alike(exec.forwarded, { to: { at: 'swarm-1/node-2', mrepo: 'swarm-1/node-2', folder: '../node-2', dir: '/work/mrepos/swarm-1/node-2' }, command: ['crud/read', '.'] }, 'to the node\'s own folder, the command as it is')
+  t.is(await act('send', exec, { uri: ['main', 'swarm-1/peer-2'], args: ['crud/read', '.'] }), null, 'sent on: the request waits for its answer')
+  t.alike(exec.forwarded, { to: { at: 'swarm-1/peer-2', mrepo: 'swarm-1/peer-2', folder: '../peer-2', dir: '/work/mrepos/swarm-1/peer-2' }, command: ['crud/read', '.'] }, 'to the peer\'s own folder, the command as it is')
   const below = execution()
-  await act('send', below, { uri: ['main', 'swarm-1/node-2/notes'], args: ['crud/read', '.'] })
+  await act('send', below, { uri: ['main', 'swarm-1/peer-2/notes'], args: ['crud/read', '.'] })
   t.alike(below.forwarded.command, ['haicc', 'notes', 'crud/read', '.'], 'what follows the unique URI: the command goes on to it there')
-  t.alike(await act('send', execution(), { uri: ['main', 'swarm-1/node-1'], args: ['info/get'] }), { ran: ['info/get'] }, 'this node itself: executed here')
-  await t.exception(act('send', execution(), { uri: ['main', 'swarm-1/far'], args: ['info/get'] }), /not reachable yet: swarm-1\/far lives on elsewhere/, 'a node on another machine: not built, said')
-  await t.exception(act('send', execution(), { uri: ['main', 'swarm-1/nope'], args: ['info/get'] }), /no node of the swarm by that unique URI: swarm-1\/nope/)
+  t.alike(await act('send', execution(), { uri: ['main', 'swarm-1/peer-1'], args: ['info/get'] }), { ran: ['info/get'] }, 'this peer itself: executed here')
+  await t.exception(act('send', execution(), { uri: ['main', 'swarm-1/far'], args: ['info/get'] }), /not reachable yet: swarm-1\/far lives on elsewhere/, 'a peer on another machine: not built, said')
+  await t.exception(act('send', execution(), { uri: ['main', 'swarm-1/nope'], args: ['info/get'] }), /no peer of the swarm by that unique URI: swarm-1\/nope/)
 })
 
 test('nothing forgotten: every action configured run here, each writing into the request\'s log', (t) => {
